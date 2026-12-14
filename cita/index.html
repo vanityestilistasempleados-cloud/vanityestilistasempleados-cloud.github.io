@@ -7,16 +7,19 @@
 <link rel="icon" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="Pide cita, pregúntanos o cambia tu cita en Vanity Estilistas, L'Epicentre Sagunto. Te contestamos por WhatsApp.">
-<meta name="theme-color" content="#211b16">
+<meta name="theme-color" content="#f7f3ec">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:#f7f3ec;color:#2e2620;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{max-width:520px;margin:0 auto;min-height:100vh;background:#f7f3ec}
-header{background:#211b16;padding:34px 24px 30px;display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:0 0 28px 28px}
-.logo{font:400 36px Georgia,"Times New Roman",serif;letter-spacing:6px;color:#f3e3c2}
-.sub{font:600 9px/1 sans-serif;letter-spacing:.34em;color:#c9a463}
-.hd{margin-top:14px;font-size:14px;line-height:1.5;color:#d8ccb8;text-align:center}
-.hd a{color:#e8cf9f}
+header{background:#f7f3ec;padding:26px 20px 18px;display:flex;flex-direction:column;align-items:center;gap:0;text-align:center}
+header::after{content:"";display:block;width:100%;max-width:440px;height:1px;background:#e8dcc8;margin-top:18px}
+.logo{font:400 30px/1 Georgia,"Times New Roman",serif;letter-spacing:7px;padding-left:7px;color:#2e2620}
+.sub{display:flex;align-items:center;gap:10px;margin-top:9px;font:600 8px/1 sans-serif;letter-spacing:.32em;color:#8a6535;white-space:nowrap}
+.sub::before,.sub::after{content:"";width:28px;height:1px;background:#c9a463}
+.hd{margin-top:12px;font-size:13px;line-height:1.55;color:#6f604c}
+.hd span{white-space:nowrap}
+.hd a{color:#8a6535;font-weight:600;text-decoration:none;white-space:nowrap}
 main{padding:26px 20px 40px;display:flex;flex-direction:column;gap:28px}
 section{display:flex;flex-direction:column;gap:12px}
 .paso{font:600 11px/1 sans-serif;letter-spacing:.18em;color:#7d5c2f}
@@ -85,6 +88,12 @@ textarea.inp{height:110px;border-radius:20px;padding:14px 18px;resize:vertical}
 .senal b{color:#2e2620}
 .avisoPelu{display:none;padding:14px 16px;border-radius:18px;font-size:14px;line-height:1.5;background:#fdf1e7;border:1.5px solid #ecc9a6;color:#6b3c17}
 .avisoPelu.on{display:block}
+.dup{display:none;flex-direction:column;gap:10px;padding:16px;border-radius:18px;background:#fff6e6;border:1.5px solid #e9cf9c;font-size:14px;line-height:1.5;color:#5c4300}
+.dup.on{display:flex}
+.dup b{color:#2e2620}
+.dup button{height:46px;border-radius:23px;font:600 15px sans-serif;cursor:pointer;width:100%}
+.dup .mant{background:#fff;border:1.5px solid #8a6535;color:#8a6535}
+.dup .camb{background:#8a6535;border:0;color:#fff}
 .avisoPelu.bloquea{background:#fdecea;border-color:#efb7b0;color:#8a1c14}
 footer{text-align:center;font-size:12px;color:#6f604c;padding:0 20px 30px}
 </style>
@@ -94,7 +103,7 @@ footer{text-align:center;font-size:12px;color:#6f604c;padding:0 20px 30px}
 <header>
   <div class="logo">VANITY</div>
   <div class="sub">ESTILISTAS UNISEX</div>
-  <div class="hd">L'Epicentre Sagunto · planta -1<br>Te contestamos por WhatsApp · <a href="tel:+34645953622">645 95 36 22</a></div>
+  <div class="hd"><span>L'Epicentre Sagunto · planta -1</span><br><span>WhatsApp <a href="tel:+34645953622">645 95 36 22</a></span></div>
 </header>
 
 <form id="f" novalidate>
@@ -185,6 +194,11 @@ footer{text-align:center;font-size:12px;color:#6f604c;padding:0 20px 30px}
   <section id="s-final" class="oculto">
     <label class="priv"><input type="checkbox" id="priv"> Acepto que Vanity Estilistas use mi nombre y teléfono solo para contestar a esta solicitud.</label>
     <div class="error" id="error" role="alert"></div>
+    <div class="dup" id="dup" role="alert">
+      <div id="dupTxt"></div>
+      <button type="button" class="camb" id="dupCamb">Cambiarla por esta</button>
+      <button type="button" class="mant" id="dupMant">Quedarme con la anterior</button>
+    </div>
     <button type="submit" class="enviar" id="btn">ENVIAR</button>
     <div class="nota" id="aviso" style="text-align:center"></div>
   </section>
@@ -337,6 +351,22 @@ footer{text-align:center;font-size:12px;color:#6f604c;padding:0 20px 30px}
   var MEM = 'vanity_cliente';
   function leerMem() { try { return JSON.parse(localStorage.getItem(MEM) || 'null'); } catch (e) { return null; } }
   function guardarMem(n, t) { try { localStorage.setItem(MEM, JSON.stringify({ nombre: n, tel: t })); } catch (e) {} }
+
+  // Una solicitud de cita por persona (mismo nombre y teléfono) y día
+  var ENV = 'vanity_enviadas';
+  function hoyYmd() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function normNom(n) { return String(n || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]+/g, ' ').trim(); }
+  function tel9(t) { return String(t || '').replace(/\D/g, '').slice(-9); }
+  function leerEnv() { try { return (JSON.parse(localStorage.getItem(ENV) || '[]') || []).filter(function (x) { return x.f === hoyYmd(); }); } catch (e) { return []; } }
+  function guardarEnv(n, t, dia, hora) { try { var l = leerEnv().filter(function (x) { return !(x.n === normNom(n) && x.t === tel9(t)); }); l.push({ n: normNom(n), t: tel9(t), dia: dia, hora: hora, f: hoyYmd() }); localStorage.setItem(ENV, JSON.stringify(l)); } catch (e) {} }
+  function dupLocal(n, t) { return leerEnv().filter(function (x) { return x.n === normNom(n) && x.t === tel9(t); })[0] || null; }
+  function dupServidor(n, t) {
+    return new Promise(function (ok) {
+      var listo = false, fin = function (v) { if (!listo) { listo = true; ok(v); } };
+      setTimeout(function () { fin(false); }, 3500);
+      try { fetch(RECEPTOR + '?p=dup&t=' + encodeURIComponent(tel9(t)) + '&n=' + encodeURIComponent(normNom(n))).then(function (r) { return r.json(); }).then(function (d) { fin(!!(d && d.dup)); }).catch(function () { fin(false); }); } catch (e) { fin(false); }
+    });
+  }
   var mem = leerMem();
   if (mem && mem.nombre) {
     $('nombre').value = mem.nombre; $('tel').value = mem.tel || '';
@@ -481,6 +511,12 @@ footer{text-align:center;font-size:12px;color:#6f604c;padding:0 20px 30px}
     };
   });
 
+  $('dupCamb').onclick = function () { st.sustituye = true; st.dupOk = true; $('dup').classList.remove('on'); $('f').onsubmit({ preventDefault: function () {} }); };
+  $('dupMant').onclick = function () {
+    $('dupTxt').innerHTML = '<b>Perfecto, mantenemos tu solicitud anterior.</b> Te escribimos por WhatsApp lo antes posible. No hace falta que envíes nada más.';
+    $('dupCamb').style.display = 'none'; $('dupMant').style.display = 'none';
+  };
+
   function fallo(msg, el) {
     var e = $('error'); e.textContent = msg; e.style.display = 'block';
     if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (el.focus) el.focus({ preventScroll: true }); }
@@ -490,6 +526,7 @@ footer{text-align:center;font-size:12px;color:#6f604c;padding:0 20px 30px}
   $('f').onsubmit = function (ev) {
     ev.preventDefault();
     $('error').style.display = 'none';
+    if (!st.dupOk) $('dup').classList.remove('on');
     var nombre = $('nombre').value.trim(), tel = $('tel').value.trim();
     if (!st.tipo) return fallo('Elige qué necesitas.', tipoBtns[0]);
     if (nombre.length < 2) return fallo('Escribe tu nombre y apellido.', $('nombre'));
@@ -506,7 +543,9 @@ footer{text-align:center;font-size:12px;color:#6f604c;padding:0 20px 30px}
       if (bloqueoPelu) { $('avisoPelu').scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
       p.append('entry.' + E.hora, st.sel.hora[0]); if (st.pelu.indexOf(',') < 0) p.append('entry.' + E.pelu, st.pelu);
       else { p.append('entry.' + E.pelu, '__other_option__'); p.append('entry.' + E.pelu + '.other_option_response', st.pelu); }
-      if ($('com').value.trim()) p.append('entry.' + E.com, $('com').value.trim());
+      var com = $('com').value.trim();
+      if (st.sustituye) com = 'SUSTITUYE A SU SOLICITUD ANTERIOR DE HOY' + (com ? '. ' + com : '');
+      if (com) p.append('entry.' + E.com, com);
     } else if (st.tipo === 'info') {
       st.sel.temas.forEach(function (v) { p.append('entry.' + E.temas, v); });
       if (!$('consulta').value.trim()) return fallo('Cuéntanos qué te gustaría saber.', $('consulta'));
@@ -528,9 +567,26 @@ footer{text-align:center;font-size:12px;color:#6f604c;padding:0 20px 30px}
     p.append('pageHistory', PAGINA[st.tipo]);
     p.append('fvv', '1');
     var btn = $('btn'); btn.disabled = true; btn.textContent = 'Enviando…';
+    if (st.tipo === 'cita' && !st.dupOk) {
+      var previa = dupLocal(nombre, tel);
+      (previa ? Promise.resolve(true) : dupServidor(nombre, tel)).then(function (hay) {
+        btn.disabled = false; btn.textContent = TEXTO_BTN[st.tipo];
+        if (!hay) { st.dupOk = true; $('f').onsubmit({ preventDefault: function () {} }); return; }
+        $('dupTxt').innerHTML = 'Ya nos has enviado hoy una solicitud de cita' +
+          (previa && previa.dia ? ' para el <b>' + fechaBonita(previa.dia).toLowerCase() + (previa.hora && !/adapto/i.test(previa.hora) ? ' a las ' + previa.hora : '') + '</b>' : '') +
+          '. Solo podemos tramitar una por persona y día. ¿Cuál quieres?';
+        $('dupCamb').style.display = ''; $('dupMant').style.display = '';
+        $('dup').classList.add('on');
+        $('dup').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      return false;
+    }
+    st.dupOk = false;
     fetch(FORM, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: p.toString() })
       .then(function () {
         guardarMem(nombre, tel); pintarResumen(nombre, tel);
+        if (st.tipo === 'cita') guardarEnv(nombre, tel, st.dia, st.sel.hora[0]);
+        $('dup').classList.remove('on'); st.sustituye = false;
         $('f').classList.add('oculto'); $('ok').style.display = 'flex'; window.scrollTo(0, 0);
         if (st.tipo === 'cita') $('okTxt').textContent = 'Hemos recibido tu solicitud. Te confirmamos la cita por WhatsApp lo antes posible.';
         if (st.tipo === 'cambio') {  $('okTxt').textContent = st.sel.accion[0] === 'Anularla' ? 'Hemos recibido tu anulación. Si quieres volver a pedir cita, puedes hacerlo cuando quieras desde esta misma página.' : 'Buscamos tu cita y te escribimos por WhatsApp con la nueva hora.'; }
