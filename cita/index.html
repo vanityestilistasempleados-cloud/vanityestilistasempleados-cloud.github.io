@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pide tu cita · Vanity Estilistas</title>
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Pide cita, pregúntanos o cambia tu cita en Vanity Estilistas, L'Epicentre Sagunto. Te contestamos por WhatsApp.">
+<meta name="theme-color" content="#211b16">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#f7f3ec;color:#2e2620;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:520px;margin:0 auto;min-height:100vh;background:#f7f3ec}
+header{background:#211b16;padding:34px 24px 30px;display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:0 0 28px 28px}
+.logo{font:400 36px Georgia,"Times New Roman",serif;letter-spacing:6px;color:#f3e3c2}
+.sub{font:600 9px/1 sans-serif;letter-spacing:.34em;color:#c9a463}
+.hd{margin-top:14px;font-size:14px;line-height:1.5;color:#d8ccb8;text-align:center}
+.hd a{color:#e8cf9f}
+main{padding:26px 20px 40px;display:flex;flex-direction:column;gap:28px}
+section{display:flex;flex-direction:column;gap:12px}
+.paso{font:600 11px/1 sans-serif;letter-spacing:.18em;color:#7d5c2f}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;margin:0;color:#2e2620}
+h1{font-size:26px}h2{font-size:22px}
+.tipo{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:20px;border:1.5px solid #e2d5bf;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+.tipo .ic{width:44px;height:44px;border-radius:14px;background:#f3ebdd;display:grid;place-items:center;flex:none;color:#7d5c2f}
+.tipo b{display:block;font:600 17px Georgia,serif}
+.tipo small{font-size:13px;color:#6f604c}
+.tipo[aria-pressed="true"]{border:2px solid #8a6535;background:#fffaf0}
+.tipo[aria-pressed="true"] .ic{background:#2e2620;color:#e8cf9f}
+label.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#4b4036}
+.inp{height:52px;border-radius:26px;border:1.5px solid #ddcdb1;background:#fff;padding:0 20px;font-size:16px;color:#2e2620;width:100%;font-family:inherit}
+textarea.inp{height:110px;border-radius:20px;padding:14px 18px;resize:vertical}
+.inp:focus{outline:none;border-color:#8a6535;box-shadow:0 0 0 3px rgba(138,101,53,.15)}
+.grupo{font:600 13px sans-serif;color:#4b4036;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:42px;padding:8px 16px;border-radius:21px;border:1.5px solid #ddcdb1;background:#fff;font:15px/1.2 inherit;font-family:inherit;color:#2e2620;cursor:pointer;text-align:left}
+.chip[aria-pressed="true"]{background:#2e2620;border-color:#2e2620;color:#f3e3c2}
+.nota{font-size:13px;line-height:1.45;color:#6f604c}
+.dias{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.dias::-webkit-scrollbar{display:none}
+.dia{width:62px;height:72px;border-radius:18px;border:1.5px solid #ddcdb1;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:12px sans-serif;color:#6f604c;flex:none;cursor:pointer}
+.dia b{font:600 20px Georgia,serif;color:#2e2620}
+.dia[aria-pressed="true"]{background:#2e2620;border-color:#2e2620;color:#d8ccb8}
+.dia[aria-pressed="true"] b{color:#f3e3c2}
+.pelus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px}
+.pelu{display:flex;flex-direction:column;align-items:center;gap:6px;font:12px sans-serif;color:#4b4036;background:none;border:0;cursor:pointer;padding:0}
+.pelu i{width:52px;height:52px;border-radius:50%;background:#efe5d3;display:grid;place-items:center;font:normal 600 17px Georgia,serif;color:#7d5c2f;border:2px solid transparent}
+.pelu[aria-pressed="true"] i{background:#2e2620;color:#f3e3c2;border-color:#8a6535}
+.priv{display:flex;gap:12px;align-items:flex-start;font-size:13px;line-height:1.45;color:#4b4036}
+.priv input{width:22px;height:22px;margin:0;accent-color:#8a6535;flex:none}
+.enviar{height:58px;border-radius:29px;border:0;background:#8a6535;color:#fff;font:600 17px sans-serif;letter-spacing:.04em;cursor:pointer;width:100%}
+.enviar:disabled{opacity:.6}
+.error{background:#fdecea;color:#8a1c14;border-radius:14px;padding:12px 14px;font-size:14px;display:none}
+.ok{display:none;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:50px 24px}
+.ok .tick{width:72px;height:72px;border-radius:50%;background:#2e2620;display:grid;place-items:center}
+.ok p{margin:0;font-size:16px;line-height:1.55;color:#4b4036}
+.oculto{display:none!important}
+.recuerdo{font-size:13px;color:#6f604c;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.recuerdo button{background:none;border:0;padding:0;color:#8a6535;text-decoration:underline;font:inherit;cursor:pointer}
+.resumen{width:100%;max-width:420px;background:#fff;border:1.5px solid #e2d5bf;border-radius:20px;padding:6px 18px;text-align:left}
+.resumen div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #f0e7d8;font-size:14px}
+.resumen div:last-child{border-bottom:0}
+.resumen span{color:#6f604c;flex:none}
+.resumen b{font-weight:600;text-align:right;color:#2e2620}
+.pasos{width:100%;max-width:420px;text-align:left;display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.pasos div{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45;color:#4b4036}
+.pasos i{flex:none;width:24px;height:24px;border-radius:50%;background:#efe5d3;color:#7d5c2f;display:grid;place-items:center;font:normal 600 12px sans-serif}
+.otra{margin-top:8px;height:50px;padding:0 26px;border-radius:25px;border:1.5px solid #8a6535;background:none;color:#8a6535;font:600 15px sans-serif;cursor:pointer}
+.rueda{position:relative;display:flex;justify-content:center;gap:6px;background:#fff;border:1.5px solid #ddcdb1;border-radius:22px;padding:0 16px;height:200px;overflow:hidden;transition:opacity .2s}
+.rueda::before{content:"";position:absolute;left:12px;right:12px;top:78px;height:44px;border-radius:14px;background:#f3ebdd;pointer-events:none}
+.rueda::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#fff 0,rgba(255,255,255,0) 34%,rgba(255,255,255,0) 66%,#fff 100%)}
+.rueda .col{position:relative;width:76px;height:200px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;padding:78px 0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.rueda .col::-webkit-scrollbar{display:none}
+.rueda .col div{height:44px;display:grid;place-items:center;scroll-snap-align:center;font:400 26px Georgia,serif;color:#b3a48d;cursor:pointer;transition:color .15s}
+.rueda .col div.sel{color:#2e2620}
+.rueda .dos{position:relative;align-self:center;font:400 26px Georgia,serif;color:#2e2620;z-index:1}
+.rueda.off{opacity:.35}
+.horaElegida{font-size:14px;color:#6f604c}
+.horaElegida b{color:#2e2620;font-size:16px}
+.gracias{max-width:420px;margin-top:6px;padding:18px 20px;border-radius:20px;background:#211b16;color:#e8dcc6;font:italic 17px/1.5 Georgia,serif;text-align:center}
+.gracias small{display:block;margin-top:6px;font:600 9px/1 sans-serif;letter-spacing:.3em;color:#c9a463;font-style:normal}
+.senal{display:none;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:#f3ebdd;border:1.5px solid #e2cfa9;font-size:14px;line-height:1.5;color:#4b3b22}
+.senal.on{display:flex}
+.senal b{color:#2e2620}
+.avisoPelu{display:none;padding:14px 16px;border-radius:18px;font-size:14px;line-height:1.5;background:#fdf1e7;border:1.5px solid #ecc9a6;color:#6b3c17}
+.avisoPelu.on{display:block}
+.avisoPelu.bloquea{background:#fdecea;border-color:#efb7b0;color:#8a1c14}
+footer{text-align:center;font-size:12px;color:#6f604c;padding:0 20px 30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">VANITY</div>
+  <div class="sub">ESTILISTAS UNISEX</div>
+  <div class="hd">L'Epicentre Sagunto · planta -1<br>Te contestamos por WhatsApp · <a href="tel:+34645953622">645 95 36 22</a></div>
+</header>
+
+<form id="f" novalidate>
+<main id="main">
+
+  <section>
+    <div class="paso">PASO 1</div>
+    <h1>¿Qué necesitas?</h1>
+    <button type="button" class="tipo" data-tipo="cita" aria-pressed="false">
+      <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+      <span><b>Pedir cita</b><small>Elige servicio, día y peluquera</small></span>
+    </button>
+    <button type="button" class="tipo" data-tipo="info" aria-pressed="false">
+      <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span>
+      <span><b>Información y precios</b><small>Pregúntanos lo que quieras</small></span>
+    </button>
+    <button type="button" class="tipo" data-tipo="cambio" aria-pressed="false">
+      <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span>
+      <span><b>Cambiar o anular mi cita</b><small>La buscamos por tu teléfono</small></span>
+    </button>
+  </section>
+
+  <section id="datos" class="oculto">
+    <div class="paso">PASO 2</div>
+    <h2>Tus datos</h2>
+    <label class="campo">Nombre y apellido<input class="inp" id="nombre" autocomplete="name" placeholder="Laura García"></label>
+    <label class="campo">Teléfono (WhatsApp)<input class="inp" id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="612 34 56 78"></label>
+  </section>
+
+  <!-- PEDIR CITA -->
+  <section id="s-servicio" class="oculto" data-rama="cita">
+    <div class="paso">PASO 3</div>
+    <h2>¿Qué te vas a hacer?</h2>
+    <div class="nota">Marca solo lo que te vas a hacer.</div>
+    <div class="grupo">Corte</div><div class="chips" data-grupo="corte" data-uno></div>
+    <div class="grupo">Color</div><div class="chips" data-grupo="color" data-uno></div>
+    <div class="grupo">¿Cómo quieres salir peinada/o?</div><div class="chips" data-grupo="acabado" data-uno></div>
+    <div class="grupo">Otros servicios</div><div class="chips" data-grupo="otros"></div>
+  </section>
+
+  <section id="s-cuando" class="oculto" data-rama="cita">
+    <div class="paso">PASO 4</div>
+    <h2>¿Cuándo te viene bien?</h2>
+    <div class="dias" id="dias"></div>
+    <label class="campo oculto" id="otroDiaBox">Elige el día<input class="inp" type="date" id="otroDia"></label>
+    <div class="grupo">Hora</div>
+    <div class="horaElegida" id="horaTxt">Desliza o toca para elegir la hora</div>
+    <div class="rueda" id="rueda"></div>
+    <div class="chips"><button type="button" class="chip" id="adapto" aria-pressed="false">Me adapto a cualquier hora</button></div>
+    <div class="nota">Si a esa hora tenemos hueco, te la confirmamos. Si no, te proponemos la más cercana.</div>
+    <div class="senal" id="avisoSenal"><span><span id="senalPor">Para este servicio</span> pedimos una <b>señal</b>. Te decimos el importe por WhatsApp y la cita queda reservada cuando la recibimos (por Bizum o en el salón).<br><br>Si cambias o anulas la cita con <b>más de 48 horas</b> de antelación, te guardamos la señal para otra cita o te la devolvemos. Con 48 horas o menos, la señal se pierde. <span id="senalPronto"></span></span></div>
+  </section>
+
+  <section id="s-pelu" class="oculto" data-rama="cita">
+    <div class="paso">PASO 5</div>
+    <h2>¿Con quién?</h2>
+    <div class="nota">Puedes elegir hasta 3.</div>
+    <div class="pelus" id="pelus"></div>
+    <div class="avisoPelu" id="avisoPelu" role="status"></div>
+    <label class="campo" style="margin-top:6px">Comentario (opcional)<textarea class="inp" id="com" placeholder="Si es para un evento, si vienes con alguien, alergias…"></textarea></label>
+  </section>
+
+  <!-- INFORMACIÓN -->
+  <section id="s-info" class="oculto" data-rama="info">
+    <div class="paso">PASO 3</div>
+    <h2>¿Sobre qué quieres saber?</h2>
+    <div class="chips" data-grupo="temas"></div>
+    <label class="campo" style="margin-top:6px">¿Qué te gustaría saber?<textarea class="inp" id="consulta" placeholder="Cuéntanos qué quieres saber y te contestamos por WhatsApp"></textarea></label>
+  </section>
+
+  <!-- CAMBIAR O ANULAR -->
+  <section id="s-cambio" class="oculto" data-rama="cambio">
+    <div class="paso">PASO 3</div>
+    <h2>¿Qué quieres hacer con tu cita?</h2>
+    <div class="chips" data-grupo="accion" data-uno></div>
+    <label class="campo">¿Qué día tienes la cita? (si lo sabes)<input class="inp" type="date" id="diaCita"></label>
+    <div id="cuandoBox" class="oculto" style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="margin-top:8px">¿Cuándo te vendría mejor?</h2>
+      <div class="dias" id="dias2"></div>
+      <label class="campo oculto" id="otroDiaBox2">Elige el día<input class="inp" type="date" id="otroDia2"></label>
+      <div class="grupo">Hora</div>
+      <div class="horaElegida" id="horaTxt2">Desliza o toca para elegir la hora</div>
+      <div class="rueda" id="rueda2"></div>
+      <label class="campo">Comentario (opcional)<textarea class="inp" id="cuando" placeholder="Si quieres decirnos algo más"></textarea></label>
+    </div>
+  </section>
+
+  <section id="s-final" class="oculto">
+    <label class="priv"><input type="checkbox" id="priv"> Acepto que Vanity Estilistas use mi nombre y teléfono solo para contestar a esta solicitud.</label>
+    <div class="error" id="error" role="alert"></div>
+    <button type="submit" class="enviar" id="btn">ENVIAR</button>
+    <div class="nota" id="aviso" style="text-align:center"></div>
+  </section>
+</main>
+</form>
+
+<div class="ok" id="ok" role="status">
+  <div class="tick"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#e8cf9f" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h1 id="okTit">¡Recibido!</h1>
+  <p id="okTxt">Te contestamos por WhatsApp lo antes posible.</p>
+  <div class="resumen" id="resumen"></div>
+  <div class="pasos" id="pasos"></div>
+  <div class="gracias"><span id="graciasTxt">Gracias por confiar en nosotros. ¡Nos vemos muy pronto!</span><small>EL EQUIPO DE VANITY</small></div>
+  <button type="button" class="otra" onclick="location.reload()">Hacer otra solicitud</button>
+</div>
+<footer>Vanity Estilistas · L'Epicentre Sagunto, planta -1</footer>
+</div>
+
+<script>
+(function () {
+  var FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdKiX_LkfurLP9wEKr3kdkiieipHyXPjheDIEHphoYbOhPKEA/formResponse';
+  var E = { nombre: 393915359, tel: 469696950, tipo: 1110357304, priv: 570268333, corte: 551856582, color: 508777621,
+    acabado: 800824846, otros: 1007497409, dia: 2014479830, hora: 277987924, pelu: 943496454, com: 1110535604,
+    temas: 847317932, consulta: 726221586, accion: 786496249, diaCita: 1244186823, cuando: 209712318 };
+  var TIPO = { cita: 'Pedir cita', info: 'Quiero información sobre servicios y/o presupuesto', cambio: 'Cambiar o anular una cita que ya tengo' };
+  var PAGINA = { cita: '0,1', info: '0,2', cambio: '0,3' };
+  var PRIV = 'Acepto que Vanity Estilistas use mi nombre y teléfono solo para contestar a esta solicitud.';
+  var OPC = {
+    corte: ['Corte mujer', 'Sanear puntas', 'Corte hombre', 'Corte hombre + barba', 'Solo barba', 'Corte niño/a', 'Corte bebé'],
+    color: ['Tinte solo raíz', 'Tinte completo (raíz y largos)', 'Mechas', 'Balayage', 'Matiz / baño de color', 'Decoloración / cambio de color', 'No lo sé, que me aconsejen'],
+    acabado: ['Secado al aire (sin cepillo)', 'Secado con secador (brushing)', 'Secado + plancha', 'Secado + ondas / tenacillas', 'Recogido / peinado de evento'],
+    otros: ['Tratamiento hidratante / reparador', 'Alisado / keratina', 'Higiene facial', 'Depilación con cera', 'Otro (cuéntanoslo en el comentario)'],
+    temas: ['Corte', 'Color / tinte', 'Mechas / balayage', 'Peinados y recogidos', 'Novias y eventos', 'Tratamientos y alisados', 'Depilación con cera', 'Tarjetas regalo', 'Otro'],
+    accion: ['Cambiarla a otro día u hora', 'Anularla']
+  };
+  var PELUS = ['Me da igual', 'Nyko', 'Thais', 'Isa', 'Angela', 'Susana', 'Pablo'];
+  var DIAS = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
+  var st = { tipo: '', sel: {}, dia: '', dia2: '', pelu: 'Me da igual' };
+  var $ = function (id) { return document.getElementById(id); };
+  function pulsar(btns, b) { btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); }
+
+  // Botones de opciones
+  document.querySelectorAll('.chips[data-grupo]').forEach(function (box) {
+    var g = box.getAttribute('data-grupo'), uno = box.hasAttribute('data-uno');
+    st.sel[g] = [];
+    OPC[g].forEach(function (txt) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = txt; b.setAttribute('aria-pressed', 'false');
+      b.onclick = function () {
+        var i = st.sel[g].indexOf(txt);
+        if (uno) { st.sel[g] = i >= 0 ? [] : [txt]; box.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', st.sel[g].indexOf(x.textContent) >= 0 ? 'true' : 'false'); }); }
+        else { if (i >= 0) st.sel[g].splice(i, 1); else st.sel[g].push(txt); b.setAttribute('aria-pressed', i >= 0 ? 'false' : 'true'); }
+        if (g === 'accion') $('cuandoBox').classList.toggle('oculto', st.sel.accion[0] !== 'Cambiarla a otro día u hora');
+      };
+      box.appendChild(b);
+    });
+  });
+
+  // Ruleta de hora (de 15 en 15 minutos)
+  var ADAPTO = 'Me adapto a cualquier hora';
+  function crearRueda(box, txt, clave) {
+    st.sel[clave] = [];
+    var H = [], M = ['00', '15', '30', '45'];
+    for (var h = 10; h <= 20; h++) H.push(('0' + h).slice(-2));
+    var cols = [H, M].map(function (lista, ci) {
+      var c = document.createElement('div'); c.className = 'col';
+      c.setAttribute('aria-label', ci ? 'Minutos' : 'Hora');
+      lista.forEach(function (v, i) {
+        var d = document.createElement('div'); d.textContent = v;
+        d.onclick = function () { c.scrollTo({ top: i * 44, behavior: 'smooth' }); tocado = true; setTimeout(leer, 260); };
+        c.appendChild(d);
+      });
+      var t; c.addEventListener('scroll', function () { tocado = true; clearTimeout(t); t = setTimeout(leer, 90); }, { passive: true });
+      return c;
+    });
+    var dos = document.createElement('div'); dos.className = 'dos'; dos.textContent = ':';
+    box.appendChild(cols[0]); box.appendChild(dos); box.appendChild(cols[1]);
+    var tocado = false;
+    function idx(c, n) { return Math.max(0, Math.min(n - 1, Math.round(c.scrollTop / 44))); }
+    function leer() {
+      var hi = idx(cols[0], H.length), mi = idx(cols[1], M.length);
+      [[cols[0], hi], [cols[1], mi]].forEach(function (x) { [].forEach.call(x[0].children, function (d, i) { d.classList.toggle('sel', i === x[1]); }); });
+      if (!tocado) return;
+      var v = H[hi] + ':' + M[mi];
+      st.sel[clave] = [v]; box.classList.remove('off');
+      if (clave === 'hora') $('adapto').setAttribute('aria-pressed', 'false');
+      txt.innerHTML = 'Hora elegida: <b>' + v + '</b>';
+    }
+    leer();
+    return { anular: function () { tocado = false; box.classList.add('off'); } };
+  }
+  var rueda1 = crearRueda($('rueda'), $('horaTxt'), 'hora');
+  crearRueda($('rueda2'), $('horaTxt2'), 'hora2');
+  $('adapto').onclick = function () {
+    var on = this.getAttribute('aria-pressed') !== 'true';
+    this.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on) { st.sel.hora = [ADAPTO]; rueda1.anular(); $('horaTxt').innerHTML = 'Hora elegida: <b>' + ADAPTO.toLowerCase() + '</b>'; }
+    else { st.sel.hora = []; $('rueda').classList.remove('off'); $('horaTxt').textContent = 'Desliza o toca para elegir la hora'; }
+  };
+
+  // Días: los próximos 14 días sin domingos, y "Otro día"
+  function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  var hoy = new Date(); hoy.setHours(12, 0, 0, 0);
+  $('otroDia').min = ymd(hoy); $('diaCita').min = ymd(hoy);
+  $('otroDia2').min = ymd(hoy);
+  function crearDias(box, otroBox, otroInp, clave) {
+    var btns = [];
+    for (var k = 0, n = 0; n < 12 && k < 20; k++) {
+      var d = new Date(hoy.getTime() + k * 86400000);
+      if (d.getDay() === 0) continue;
+      n++;
+      (function (d, k) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'dia'; b.setAttribute('aria-pressed', 'false');
+        b.innerHTML = (k === 0 ? 'HOY' : DIAS[d.getDay()]) + '<b>' + d.getDate() + '</b>';
+        b.setAttribute('aria-label', d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }));
+        b.onclick = function () { st[clave] = ymd(d); pulsar(btns, b); otroBox.classList.add('oculto'); };
+        btns.push(b); box.appendChild(b);
+      })(d, k);
+    }
+    var otro = document.createElement('button');
+    otro.type = 'button'; otro.className = 'dia'; otro.setAttribute('aria-pressed', 'false');
+    otro.innerHTML = 'OTRO<b>…</b>'; otro.setAttribute('aria-label', 'Otro día');
+    otro.onclick = function () { pulsar(btns, otro); st[clave] = otroInp.value; otroBox.classList.remove('oculto'); otroInp.focus(); };
+    btns.push(otro); box.appendChild(otro);
+    otroInp.onchange = function () { st[clave] = this.value; };
+  }
+  crearDias($('dias'), $('otroDiaBox'), $('otroDia'), 'dia');
+  crearDias($('dias2'), $('otroDiaBox2'), $('otroDia2'), 'dia2');
+
+  // Peluqueras
+  var pelBtns = [];
+  PELUS.forEach(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'pelu'; b.setAttribute('aria-pressed', p === st.pelu ? 'true' : 'false');
+    b.innerHTML = '<i>' + (p === 'Me da igual' ? '—' : p.charAt(0)) + '</i>' + p;
+    b.onclick = function () {
+      var lista = st.pelu === 'Me da igual' ? [] : st.pelu.split(', ');
+      if (p === 'Me da igual') lista = [];
+      else if (lista.indexOf(p) >= 0) lista.splice(lista.indexOf(p), 1);
+      else if (lista.length < 3) lista.push(p);
+      else return;
+      st.pelu = lista.length ? lista.join(', ') : 'Me da igual';
+      pelBtns.forEach(function (x, i) { x.setAttribute('aria-pressed', (st.pelu === 'Me da igual' ? PELUS[i] === 'Me da igual' : lista.indexOf(PELUS[i]) >= 0) ? 'true' : 'false'); });
+    };
+    pelBtns.push(b); $('pelus').appendChild(b);
+  });
+
+  // Recordar nombre y teléfono en este móvil
+  var MEM = 'vanity_cliente';
+  function leerMem() { try { return JSON.parse(localStorage.getItem(MEM) || 'null'); } catch (e) { return null; } }
+  function guardarMem(n, t) { try { localStorage.setItem(MEM, JSON.stringify({ nombre: n, tel: t })); } catch (e) {} }
+  var mem = leerMem();
+  if (mem && mem.nombre) {
+    $('nombre').value = mem.nombre; $('tel').value = mem.tel || '';
+    var r = document.createElement('div'); r.className = 'recuerdo';
+    r.innerHTML = 'Hemos recordado tus datos de la última vez. <button type="button">No soy yo</button>';
+    r.querySelector('button').onclick = function () { try { localStorage.removeItem(MEM); } catch (e) {} $('nombre').value = ''; $('tel').value = ''; r.remove(); $('nombre').focus(); };
+    $('nombre').closest('label').parentNode.insertBefore(r, $('nombre').closest('label'));
+  }
+
+  // Teléfono que llega en el enlace (?t=34612345678), p. ej. desde el WhatsApp de llamada perdida
+  function telDelEnlace(q) {
+    var m = String(q || '').match(/[?&]t=([^&]{9,30})/);
+    if (!m) return;
+    var t = decodeURIComponent(m[1]).replace(/[^0-9]/g, '').replace(/^0034|^34(?=[6789]\d{8}$)/, '');
+    if (/^[6789]\d{8}$/.test(t) && !$('tel').value) $('tel').value = t;
+  }
+  telDelEnlace(location.search);
+  try { if (window.google && google.script && google.script.url) google.script.url.getLocation(function (l) { telDelEnlace('?' + (l.queryString || '')); }); } catch (e) {}
+
+  // Señal: mechas o balayage de jueves a sábado; alisado/keratina, recogido e higiene facial cualquier día
+  var SENAL_SIEMPRE = /alisado|keratina|recogido|evento|higiene facial/i, SENAL_JS = /mechas|balayage/i;
+  function pideSenal() {
+    if (st.tipo !== 'cita' || !/^\d{4}-\d{2}-\d{2}$/.test(st.dia || '')) return false;
+    var serv = [].concat(st.sel.corte, st.sel.color, st.sel.acabado, st.sel.otros).join(' ');
+    var d = new Date(st.dia + 'T12:00:00').getDay();
+    return SENAL_SIEMPRE.test(serv) || (SENAL_JS.test(serv) && d >= 4 && d <= 6);
+  }
+  // ¿La cita es para dentro de 48 horas o menos? (se mira con la hora elegida, o el final del día si no hay hora)
+  function citaPronto() {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(st.dia || '')) return false;
+    var h = st.sel.hora && /^\d{1,2}:\d{2}$/.test(st.sel.hora[0] || '') ? st.sel.hora[0] : '21:00';
+    return new Date(st.dia + 'T' + h + ':00').getTime() - Date.now() <= 48 * 3600 * 1000;
+  }
+  function verSenal() {
+    var on = pideSenal();
+    $('avisoSenal').classList.toggle('on', on);
+    if (!on) return;
+    var serv = [].concat(st.sel.corte, st.sel.color, st.sel.acabado, st.sel.otros).join(' ');
+    $('senalPor').textContent = SENAL_SIEMPRE.test(serv) ? 'Para este servicio' : 'De jueves a sábado, para las mechas';
+    $('senalPronto').textContent = citaPronto() ? 'Como tu cita es para dentro de menos de 48 horas, en caso de cancelar o modificar la cita, la señal no se devuelve ni se guarda.' : '';
+  }
+  document.addEventListener('click', function () { setTimeout(verSenal, 0); });
+  document.addEventListener('change', function () { setTimeout(verSenal, 0); });
+
+  // Horarios y vacaciones del equipo (los guarda el salón desde la app). Pablo no se comprueba.
+  var RECEPTOR = 'https://script.google.com/macros/s/AKfycbz1pksJewCZuW8_Ma10wogVYyfHZjroUopQb9NhOfRAUV43T1BgzxugKTWn8jtXPuXhLQ/exec';
+  var HOR = { h: {}, v: [] }, bloqueoPelu = '';
+  function ponerHorarios(d) { if (d && d.h) { HOR = d; revisarPelu(); } }
+  try {
+    if (window.google && google.script && google.script.run) google.script.run.withSuccessHandler(ponerHorarios).horariosPublicos();
+    else fetch(RECEPTOR + '?p=horarios').then(function (r) { return r.json(); }).then(ponerHorarios).catch(function () {});
+  } catch (e) {}
+  function hm(t) { var p = String(t).split(':'); return Number(p[0]) * 60 + Number(p[1] || 0); }
+  function sumarDia(f, n) { var d = new Date(f + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function diaCorto(f) { var d = new Date(f + 'T12:00:00'); return d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' }); }
+  function tramosTxt(t) { return t.map(function (x) { return 'de ' + x[0] + ' a ' + x[1]; }).join(' y '); }
+  /** Devuelve el problema de una persona ese día/hora, o '' si puede. */
+  function problemaPelu(p, dia, hora) {
+    if (p === 'Pablo') return '';
+    var vac = (HOR.v || []).filter(function (v) { return v.p === p && v.desde <= dia && dia < v.vuelve; })[0];
+    if (vac) return p + ' está de vacaciones. Vuelve el ' + fechaBonita(vac.vuelve).toLowerCase().replace(',', '') + '.';
+    var diaH = (HOR.h || {})[dia];
+    if (!diaH) return '';
+    var t = diaH[p] || [];
+    if (!t.length) return p + ' no trabaja el ' + diaCorto(dia) + '.';
+    if (!/^\d{1,2}:\d{2}$/.test(hora || '')) return '';
+    var m = hm(hora);
+    if (t.some(function (x) { return hm(x[0]) <= m && m < hm(x[1]); })) return '';
+    return p + ' a esa hora no está. El ' + diaCorto(dia) + ' trabaja ' + tramosTxt(t) + '.';
+  }
+  function revisarPelu() {
+    var box = $('avisoPelu');
+    bloqueoPelu = '';
+    box.className = 'avisoPelu';
+    if (st.tipo !== 'cita' || !st.dia || st.pelu === 'Me da igual') return;
+    var hora = st.sel.hora && st.sel.hora[0];
+    var elegidas = st.pelu.split(', ');
+    var conPablo = elegidas.indexOf('Pablo') >= 0;
+    var malas = [], buenas = [];
+    elegidas.forEach(function (p) { if (p === 'Pablo') return; var x = problemaPelu(p, st.dia, hora); if (x) malas.push(x); else buenas.push(p); });
+    var notaPablo = conPablo ? 'Las citas con Pablo las tiene que confirmar él antes; te lo decimos por WhatsApp.' : '';
+    if (!malas.length && !notaPablo) return;
+    var txt = malas.join(' ');
+    if (malas.length && !buenas.length && !conPablo) { txt += elegidas.length > 1 ? ' Elige otra hora, otro día o marca «Me da igual».' : ' Elige otra hora, otro día u otra peluquera.'; bloqueoPelu = txt; box.className = 'avisoPelu on bloquea'; }
+    else { if (malas.length && buenas.length) txt += ' ' + buenas.join(' y ') + (buenas.length > 1 ? ' sí están.' : ' sí está.'); txt = (txt + ' ' + notaPablo).trim(); box.className = 'avisoPelu on'; }
+    box.textContent = txt;
+  }
+  document.addEventListener('click', function (ev) {
+    setTimeout(revisarPelu, 120);
+    // Al cambiar cualquier opción, se quita el aviso rojo de abajo (vuelve a salir si al enviar sigue faltando algo).
+    if (ev.target.closest && ev.target.closest('button') && !ev.target.closest('#btn')) $('error').style.display = 'none';
+  });
+  document.addEventListener('change', function () { setTimeout(revisarPelu, 120); });
+  document.addEventListener('scroll', function () { clearTimeout(revisarPelu.t); revisarPelu.t = setTimeout(revisarPelu, 250); }, true);
+
+  function fechaBonita(v) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) return v || '';
+    var d = new Date(v + 'T12:00:00');
+    var t = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  function pintarResumen(nombre, tel) {
+    var filas = [['Nombre', nombre], ['Teléfono', tel]], pasos;
+    if (st.tipo === 'cita') {
+      var serv = [].concat(st.sel.corte, st.sel.color, st.sel.acabado, st.sel.otros);
+      filas.unshift(['Solicitud', 'Pedir cita']);
+      filas.push(['Servicio', serv.length ? serv.join(', ') : 'Te lo preguntamos']);
+      filas.push(['Día', fechaBonita(st.dia)], ['Hora', st.sel.hora[0]], ['Con', st.pelu.replace(/, ([^,]*)$/, ' o $1')]);
+      pasos = pideSenal()
+        ? ['Miramos la agenda y te escribimos por WhatsApp con el hueco y el importe de la señal.', 'Pagas la señal por Bizum o en el salón.', 'En cuanto la recibimos, te confirmamos la cita.',
+           citaPronto() ? 'Como tu cita es para dentro de menos de 48 horas, en caso de cancelar o modificar la cita, la señal no se devuelve ni se guarda.' : 'Si cambias o anulas con más de 48 horas, te guardamos la señal o te la devolvemos; con 48 horas o menos, se pierde.']
+        : ['Miramos la agenda y te confirmamos el hueco por WhatsApp.', 'Si ese hueco no está libre, te proponemos el más cercano.', 'Tu cita está reservada cuando te llega la confirmación.'];
+    } else if (st.tipo === 'info') {
+      filas.unshift(['Solicitud', 'Información y precios']);
+      if (st.sel.temas.length) filas.push(['Sobre', st.sel.temas.join(', ')]);
+      pasos = ['Leemos tu consulta.', 'Te contestamos por WhatsApp lo antes posible.'];
+    } else {
+      var anula = st.sel.accion[0] === 'Anularla';
+      filas.unshift(['Solicitud', anula ? 'Anular cita' : 'Cambiar cita']);
+      if ($('diaCita').value) filas.push(['Cita actual', fechaBonita($('diaCita').value)]);
+      if (!anula) filas.push(['Nuevo día', fechaBonita(st.dia2)], ['Nueva hora', st.sel.hora2[0]]);
+      pasos = anula ? ['Tu cita queda anulada en nuestra agenda.', 'Te llega un WhatsApp confirmando la anulación.'] : ['Buscamos tu cita por tu teléfono.', 'Te confirmamos la nueva hora por WhatsApp.'];
+    }
+    var esc = function (x) { var d = document.createElement('i'); d.textContent = x; return d.innerHTML; };
+    $('resumen').innerHTML = filas.map(function (f) { return '<div><span>' + f[0] + '</span><b>' + esc(f[1]) + '</b></div>'; }).join('');
+    $('graciasTxt').textContent = st.tipo === 'cambio' && st.sel.accion[0] === 'Anularla' ? 'Gracias por avisarnos con tiempo. ¡Esperamos verte muy pronto!' : 'Gracias por confiar en nosotros. ¡Nos vemos muy pronto!';
+    $('pasos').innerHTML = pasos.map(function (t, i) { return '<div><i>' + (i + 1) + '</i>' + esc(t) + '</div>'; }).join('');
+  }
+
+  // Paso 1: tipo
+  var tipoBtns = [].slice.call(document.querySelectorAll('.tipo'));
+  var TEXTO_BTN = { cita: 'ENVIAR SOLICITUD DE CITA', info: 'ENVIAR CONSULTA', cambio: 'ENVIAR' };
+  var AVISO = { cita: 'Tu cita no está reservada hasta que te la confirmemos por WhatsApp.', info: '', cambio: 'Buscamos tu cita por el teléfono que has puesto.' };
+  tipoBtns.forEach(function (b) {
+    b.onclick = function () {
+      st.tipo = b.getAttribute('data-tipo'); pulsar(tipoBtns, b);
+      $('datos').classList.remove('oculto'); $('s-final').classList.remove('oculto');
+      document.querySelectorAll('[data-rama]').forEach(function (s) { s.classList.toggle('oculto', s.getAttribute('data-rama') !== st.tipo); });
+      $('btn').textContent = TEXTO_BTN[st.tipo]; $('aviso').textContent = AVISO[st.tipo];
+      $('error').style.display = 'none';
+      setTimeout(function () { $('datos').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+    };
+  });
+
+  function fallo(msg, el) {
+    var e = $('error'); e.textContent = msg; e.style.display = 'block';
+    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (el.focus) el.focus({ preventScroll: true }); }
+    return false;
+  }
+
+  $('f').onsubmit = function (ev) {
+    ev.preventDefault();
+    $('error').style.display = 'none';
+    var nombre = $('nombre').value.trim(), tel = $('tel').value.trim();
+    if (!st.tipo) return fallo('Elige qué necesitas.', tipoBtns[0]);
+    if (nombre.length < 2) return fallo('Escribe tu nombre y apellido.', $('nombre'));
+    if (!/^\+?[0-9 ]{9,16}$/.test(tel)) return fallo('Escribe un teléfono válido, por ejemplo 612345678.', $('tel'));
+    var p = new URLSearchParams();
+    p.append('entry.' + E.nombre, nombre); p.append('entry.' + E.tel, tel); p.append('entry.' + E.tipo, TIPO[st.tipo]);
+    if (st.tipo === 'cita') {
+      ['corte', 'color', 'acabado', 'otros'].forEach(function (g) { st.sel[g].forEach(function (v) { p.append('entry.' + E[g], v); }); });
+      if (!st.dia) return fallo('Elige el día que te gustaría venir.', $('dias'));
+      if (!st.sel.hora.length) return fallo('Elige la hora a la que te gustaría venir.', $('rueda'));
+      var f = st.dia.split('-');
+      p.append('entry.' + E.dia + '_year', f[0]); p.append('entry.' + E.dia + '_month', String(+f[1])); p.append('entry.' + E.dia + '_day', String(+f[2]));
+      revisarPelu();
+      if (bloqueoPelu) { $('avisoPelu').scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
+      p.append('entry.' + E.hora, st.sel.hora[0]); if (st.pelu.indexOf(',') < 0) p.append('entry.' + E.pelu, st.pelu);
+      else { p.append('entry.' + E.pelu, '__other_option__'); p.append('entry.' + E.pelu + '.other_option_response', st.pelu); }
+      if ($('com').value.trim()) p.append('entry.' + E.com, $('com').value.trim());
+    } else if (st.tipo === 'info') {
+      st.sel.temas.forEach(function (v) { p.append('entry.' + E.temas, v); });
+      if (!$('consulta').value.trim()) return fallo('Cuéntanos qué te gustaría saber.', $('consulta'));
+      p.append('entry.' + E.consulta, $('consulta').value.trim());
+    } else {
+      if (!st.sel.accion.length) return fallo('Elige si quieres cambiar o anular tu cita.', document.querySelector('[data-grupo=accion]'));
+      p.append('entry.' + E.accion, st.sel.accion[0]);
+      var dc = $('diaCita').value;
+      if (dc) { var g = dc.split('-'); p.append('entry.' + E.diaCita + '_year', g[0]); p.append('entry.' + E.diaCita + '_month', String(+g[1])); p.append('entry.' + E.diaCita + '_day', String(+g[2])); }
+      if (st.sel.accion[0] !== 'Anularla') {
+        if (!st.dia2) return fallo('Elige el día que te vendría mejor.', $('dias2'));
+        if (!st.sel.hora2.length) return fallo('Elige la hora que te vendría mejor.', $('rueda2'));
+        var extra = $('cuando').value.trim();
+        p.append('entry.' + E.cuando, st.dia2 + ' · ' + st.sel.hora2[0] + (extra ? ' · ' + extra : ''));
+      }
+    }
+    if (!$('priv').checked) return fallo('Tienes que aceptar el uso de tu nombre y teléfono para que podamos contestarte.', $('priv'));
+    p.append('entry.' + E.priv, PRIV);
+    p.append('pageHistory', PAGINA[st.tipo]);
+    p.append('fvv', '1');
+    var btn = $('btn'); btn.disabled = true; btn.textContent = 'Enviando…';
+    fetch(FORM, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: p.toString() })
+      .then(function () {
+        guardarMem(nombre, tel); pintarResumen(nombre, tel);
+        $('f').classList.add('oculto'); $('ok').style.display = 'flex'; window.scrollTo(0, 0);
+        if (st.tipo === 'cita') $('okTxt').textContent = 'Hemos recibido tu solicitud. Te confirmamos la cita por WhatsApp lo antes posible.';
+        if (st.tipo === 'cambio') {  $('okTxt').textContent = st.sel.accion[0] === 'Anularla' ? 'Hemos recibido tu anulación. Si quieres volver a pedir cita, puedes hacerlo cuando quieras desde esta misma página.' : 'Buscamos tu cita y te escribimos por WhatsApp con la nueva hora.'; }
+      })
+      .catch(function () { btn.disabled = false; btn.textContent = TEXTO_BTN[st.tipo]; fallo('No se ha podido enviar. Revisa la conexión e inténtalo de nuevo, o llámanos al 645 95 36 22.'); });
+  };
+})();
+</script>
+</body>
+</html>
