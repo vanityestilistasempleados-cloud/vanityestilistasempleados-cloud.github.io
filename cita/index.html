@@ -361,19 +361,19 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
   function leerMem() { try { return JSON.parse(localStorage.getItem(MEM) || 'null'); } catch (e) { return null; } }
   function guardarMem(n, t) { try { localStorage.setItem(MEM, JSON.stringify({ nombre: n, tel: t })); } catch (e) {} }
 
-  // Una solicitud de cita por persona (mismo nombre y teléfono) y día
+  // Una solicitud de cita por persona (mismo nombre y teléfono) para cada día de cita
   var ENV = 'vanity_enviadas';
   function hoyYmd() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function normNom(n) { return String(n || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]+/g, ' ').trim(); }
   function tel9(t) { return String(t || '').replace(/\D/g, '').slice(-9); }
-  function leerEnv() { try { return (JSON.parse(localStorage.getItem(ENV) || '[]') || []).filter(function (x) { return x.f === hoyYmd(); }); } catch (e) { return []; } }
-  function guardarEnv(n, t, dia, hora) { try { var l = leerEnv().filter(function (x) { return !(x.n === normNom(n) && x.t === tel9(t)); }); l.push({ n: normNom(n), t: tel9(t), dia: dia, hora: hora, f: hoyYmd() }); localStorage.setItem(ENV, JSON.stringify(l)); } catch (e) {} }
-  function dupLocal(n, t) { return leerEnv().filter(function (x) { return x.n === normNom(n) && x.t === tel9(t); })[0] || null; }
-  function dupServidor(n, t) {
+  function leerEnv() { try { return (JSON.parse(localStorage.getItem(ENV) || '[]') || []).filter(function (x) { return x.dia && x.dia >= hoyYmd(); }); } catch (e) { return []; } }
+  function guardarEnv(n, t, dia, hora) { try { var l = leerEnv().filter(function (x) { return !(x.n === normNom(n) && x.t === tel9(t) && x.dia === dia); }); l.push({ n: normNom(n), t: tel9(t), dia: dia, hora: hora, f: hoyYmd() }); localStorage.setItem(ENV, JSON.stringify(l)); } catch (e) {} }
+  function dupLocal(n, t, dia) { return leerEnv().filter(function (x) { return x.n === normNom(n) && x.t === tel9(t) && x.dia === dia; })[0] || null; }
+  function dupServidor(n, t, dia) {
     return new Promise(function (ok) {
       var listo = false, fin = function (v) { if (!listo) { listo = true; ok(v); } };
       setTimeout(function () { fin(false); }, 3500);
-      try { fetch(RECEPTOR + '?p=dup&t=' + encodeURIComponent(tel9(t)) + '&n=' + encodeURIComponent(normNom(n))).then(function (r) { return r.json(); }).then(function (d) { fin(!!(d && d.dup)); }).catch(function () { fin(false); }); } catch (e) { fin(false); }
+      try { fetch(RECEPTOR + '?p=dup&t=' + encodeURIComponent(tel9(t)) + '&n=' + encodeURIComponent(normNom(n)) + '&d=' + encodeURIComponent(dia || '')).then(function (r) { return r.json(); }).then(function (d) { fin(!!(d && d.dup)); }).catch(function () { fin(false); }); } catch (e) { fin(false); }
     });
   }
   var mem = leerMem();
@@ -553,7 +553,7 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
       p.append('entry.' + E.hora, st.sel.hora[0]); if (st.pelu.indexOf(',') < 0) p.append('entry.' + E.pelu, st.pelu);
       else { p.append('entry.' + E.pelu, '__other_option__'); p.append('entry.' + E.pelu + '.other_option_response', st.pelu); }
       var com = $('com').value.trim();
-      if (st.sustituye) com = 'SUSTITUYE A SU SOLICITUD ANTERIOR DE HOY' + (com ? '. ' + com : '');
+      if (st.sustituye) com = 'SUSTITUYE A SU SOLICITUD ANTERIOR PARA ESE DÍA' + (com ? '. ' + com : '');
       if (com) p.append('entry.' + E.com, com);
     } else if (st.tipo === 'info') {
       st.sel.temas.forEach(function (v) { p.append('entry.' + E.temas, v); });
@@ -577,13 +577,13 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
     p.append('fvv', '1');
     var btn = $('btn'); btn.disabled = true; btn.textContent = 'Enviando…';
     if (st.tipo === 'cita' && !st.dupOk) {
-      var previa = dupLocal(nombre, tel);
-      (previa ? Promise.resolve(true) : dupServidor(nombre, tel)).then(function (hay) {
+      var previa = dupLocal(nombre, tel, st.dia);
+      (previa ? Promise.resolve(true) : dupServidor(nombre, tel, st.dia)).then(function (hay) {
         btn.disabled = false; btn.textContent = TEXTO_BTN[st.tipo];
         if (!hay) { st.dupOk = true; $('f').onsubmit({ preventDefault: function () {} }); return; }
-        $('dupTxt').innerHTML = 'Ya nos has enviado hoy una solicitud de cita' +
-          (previa && previa.dia ? ' para el <b>' + fechaBonita(previa.dia).toLowerCase() + (previa.hora && !/adapto/i.test(previa.hora) ? ' a las ' + previa.hora : '') + '</b>' : '') +
-          '. Solo podemos tramitar una por persona y día. ¿Cuál quieres?';
+        $('dupTxt').innerHTML = 'Ya nos has enviado una solicitud de cita para el <b>' + fechaBonita(st.dia).toLowerCase() +
+          (previa && previa.hora && !/adapto/i.test(previa.hora) ? ' a las ' + previa.hora : '') + '</b>' +
+          '. Solo podemos tramitar una por persona para cada día. ¿Cuál quieres?';
         $('dupCamb').style.display = ''; $('dupMant').style.display = '';
         $('dup').classList.add('on');
         $('dup').scrollIntoView({ behavior: 'smooth', block: 'center' });
