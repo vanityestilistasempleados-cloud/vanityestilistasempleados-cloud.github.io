@@ -223,7 +223,11 @@ footer{text-align:center;font-size:12px;color:#6f604c;padding:0 20px 30px}
 </div>
 
 <script>
+// Al recargar, empezar siempre arriba (Safari recuerda dónde se había quedado y esconde la cabecera)
+try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
 (function () {
+  window.scrollTo(0, 0);
   var FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdKiX_LkfurLP9wEKr3kdkiieipHyXPjheDIEHphoYbOhPKEA/formResponse';
   var E = { nombre: 393915359, tel: 469696950, tipo: 1110357304, priv: 570268333, corte: 551856582, color: 508777621,
     acabado: 800824846, otros: 1007497409, dia: 2014479830, hora: 277987924, pelu: 943496454, com: 1110535604,
