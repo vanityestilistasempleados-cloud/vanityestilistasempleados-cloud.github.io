@@ -74,7 +74,9 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:0}
 .pasos{width:100%;max-width:420px;text-align:left;display:flex;flex-direction:column;gap:10px;margin-top:4px}
 .pasos div{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45;color:#4b4036}
 .pasos i{flex:none;width:24px;height:24px;border-radius:50%;background:#efe5d3;color:#7d5c2f;display:grid;place-items:center;font:normal 600 12px sans-serif}
-.otra{margin-top:8px;height:50px;padding:0 26px;border-radius:25px;border:1.5px solid #8a6535;background:none;color:#8a6535;font:600 15px sans-serif;cursor:pointer}
+.otra{margin-top:8px;height:50px;padding:0 22px;border-radius:25px;border:1.5px solid #8a6535;background:none;color:#8a6535;font:600 15px sans-serif;cursor:pointer}
+.okBotones{display:flex;justify-content:center;gap:10px;width:100%;max-width:420px}
+.okBotones .otra{flex:1 1 0;min-width:0;padding:0 10px;font-size:14px}
 .rueda{position:relative;display:flex;justify-content:center;gap:6px;background:#fff;border:1.5px solid #ddcdb1;border-radius:22px;padding:0 16px;height:200px;overflow:hidden;transition:opacity .2s}
 .rueda::before{content:"";position:absolute;left:12px;right:12px;top:78px;height:44px;border-radius:14px;background:#f3ebdd;pointer-events:none}
 .rueda::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#fff 0,rgba(255,255,255,0) 34%,rgba(255,255,255,0) 66%,#fff 100%)}
@@ -218,7 +220,10 @@ footer{text-align:center;font-size:12px;color:#6f604c;padding:0 20px 30px}
   <div class="resumen" id="resumen"></div>
   <div class="pasos" id="pasos"></div>
   <div class="gracias"><span id="graciasTxt">Gracias por confiar en nosotros. ¡Nos vemos muy pronto!</span><small>EL EQUIPO DE VANITY</small></div>
-  <button type="button" class="otra" onclick="location.reload()">Hacer otra solicitud</button>
+  <div class="okBotones">
+    <button type="button" class="otra" onclick="location.href=location.pathname">Hacer otra solicitud</button>
+    <button type="button" class="otra oculto" id="btnModificar">Modificar mi cita</button>
+  </div>
 </div>
 <footer>Vanity Estilistas · L'Epicentre Sagunto, planta -1</footer>
 </div>
@@ -394,6 +399,18 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
     if (/^[6789]\d{8}$/.test(t) && !$('tel').value) $('tel').value = t;
   }
   telDelEnlace(location.search);
+  // «Modificar mi cita» desde la pantalla de gracias: abre «Cambiar o anular» con el día ya puesto
+  (function () {
+    var q = location.search;
+    if (!/[?&]modo=cambio/.test(q)) return;
+    var d = (q.match(/[?&]dia=(\d{4}-\d{2}-\d{2})/) || [])[1];
+    setTimeout(function () {
+      document.querySelector('.tipo[data-tipo=cambio]').click();
+      if (d) $('diaCita').value = d;
+      var ch = [].slice.call(document.querySelectorAll('[data-grupo=accion] .chip')).filter(function (b) { return b.textContent === 'Cambiarla a otro día u hora'; })[0];
+      if (ch && ch.getAttribute('aria-pressed') !== 'true') ch.click();
+    }, 0);
+  })();
   try { if (window.google && google.script && google.script.url) google.script.url.getLocation(function (l) { telDelEnlace('?' + (l.queryString || '')); }); } catch (e) {}
 
   // Señal: mechas o balayage de jueves a sábado; alisado/keratina, recogido e higiene facial cualquier día
@@ -598,7 +615,12 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
         if (st.tipo === 'cita') guardarEnv(nombre, tel, st.dia, st.sel.hora[0]);
         $('dup').classList.remove('on'); st.sustituye = false;
         $('f').classList.add('oculto'); $('ok').style.display = 'flex'; window.scrollTo(0, 0);
-        if (st.tipo === 'cita') $('okTxt').textContent = 'Hemos recibido tu solicitud. Te confirmamos la cita por WhatsApp lo antes posible.';
+        if (st.tipo === 'cita') {
+          $('okTxt').textContent = 'Hemos recibido tu solicitud. Te confirmamos la cita por WhatsApp lo antes posible.';
+          var diaPedido = st.dia;
+          $('btnModificar').classList.remove('oculto');
+          $('btnModificar').onclick = function () { location.href = location.pathname + '?modo=cambio' + (/^\d{4}-\d{2}-\d{2}$/.test(diaPedido) ? '&dia=' + diaPedido : ''); };
+        }
         if (st.tipo === 'cambio') {  $('okTxt').textContent = st.sel.accion[0] === 'Anularla' ? 'Hemos recibido tu anulación. Si quieres volver a pedir cita, puedes hacerlo cuando quieras desde esta misma página.' : 'Buscamos tu cita y te escribimos por WhatsApp con la nueva hora.'; }
       })
       .catch(function () { btn.disabled = false; btn.textContent = TEXTO_BTN[st.tipo]; fallo('No se ha podido enviar. Revisa la conexión e inténtalo de nuevo, o llámanos al 645 95 36 22.'); });
