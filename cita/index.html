@@ -599,12 +599,13 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
     var btn = $('btn'); btn.disabled = true; btn.textContent = 'Enviando…';
     if (st.tipo === 'cita' && !st.dupOk) {
       var previa = dupLocal(nombre, tel, st.dia);
-      (previa ? Promise.resolve(true) : dupServidor(nombre, tel, st.dia)).then(function (hay) {
+      // Solo cuenta si la anterior sigue pendiente (lo mira el servidor): si ya está confirmada, esta es otra cita distinta
+      dupServidor(nombre, tel, st.dia).then(function (hay) {
         btn.disabled = false; btn.textContent = TEXTO_BTN[st.tipo];
         if (!hay) { st.dupOk = true; $('f').onsubmit({ preventDefault: function () {} }); return; }
         $('dupTxt').innerHTML = 'Ya nos has enviado una solicitud de cita para el <b>' + fechaBonita(st.dia).toLowerCase() +
           (previa && previa.hora && !/adapto/i.test(previa.hora) ? ' a las ' + previa.hora : '') + '</b>' +
-          '. Solo podemos tramitar una por persona para cada día. ¿Cuál quieres?';
+          ' que todavía no hemos confirmado. Solo podemos tramitar una por persona para cada día. ¿Cuál quieres?';
         $('dupCamb').style.display = ''; $('dupMant').style.display = '';
         $('dup').classList.add('on');
         $('dup').scrollIntoView({ behavior: 'smooth', block: 'center' });
