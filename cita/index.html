@@ -404,11 +404,14 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
     var q = location.search;
     if (!/[?&]modo=cambio/.test(q)) return;
     var d = (q.match(/[?&]dia=(\d{4}-\d{2}-\d{2})/) || [])[1];
+    // Botón «Cambiar o anular cita» del WhatsApp de cita confirmada: ?modo=cambio&c=TELEFONO-AAAAMMDD
+    var c = q.match(/[?&]c=(\d{9,15})-(\d{4})(\d{2})(\d{2})/);
+    if (c) { telDelEnlace('?t=' + c[1]); d = c[2] + '-' + c[3] + '-' + c[4]; }
     setTimeout(function () {
       document.querySelector('.tipo[data-tipo=cambio]').click();
       if (d) $('diaCita').value = d;
       var ch = [].slice.call(document.querySelectorAll('[data-grupo=accion] .chip')).filter(function (b) { return b.textContent === 'Cambiarla a otro día u hora'; })[0];
-      if (ch && ch.getAttribute('aria-pressed') !== 'true') ch.click();
+      if (!c && ch && ch.getAttribute('aria-pressed') !== 'true') ch.click();
     }, 0);
   })();
   try { if (window.google && google.script && google.script.url) google.script.url.getLocation(function (l) { telDelEnlace('?' + (l.queryString || '')); }); } catch (e) {}
