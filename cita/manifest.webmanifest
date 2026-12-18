@@ -1,0 +1,17 @@
+{
+  "id": "/cita/",
+  "name": "Vanity Estilistas · Pide tu cita",
+  "short_name": "Vanity Citas",
+  "description": "Pide, cambia o anula tu cita en Vanity Estilistas y pregúntanos lo que quieras.",
+  "lang": "es",
+  "start_url": "/cita/",
+  "scope": "/cita/",
+  "display": "standalone",
+  "background_color": "#f7f3ec",
+  "theme_color": "#f7f3ec",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
