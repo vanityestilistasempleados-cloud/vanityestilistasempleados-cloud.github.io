@@ -732,7 +732,7 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
     if (inApp) pasos.push('Pulsa los tres puntos de arriba a la derecha y elige <b>«Abrir en el navegador»</b>.');
     if (ios) {
       pasos.push('Pulsa el botón Compartir <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="Compartir"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>' + (safari ? '. En los iPhone más nuevos está dentro del botón <b>«···»</b> de la barra de abajo.' : ', junto a la barra de la dirección (en algunos navegadores, dentro del menú <b>«···»</b>).'));
-      pasos.push('Desliza hacia abajo y elige <b>«Añadir a pantalla de inicio»</b>.');
+      pasos.push('Pulsa <b>«Ver más»</b> (o desliza hacia abajo) y elige <b>«Añadir a pantalla de inicio»</b>.');
       pasos.push('Pulsa <b>«Añadir»</b>. Te aparecerá el icono de Vanity Citas.');
       if (!inApp) nota = safari ? 'Si lo has abierto desde WhatsApp y no ves esa opción, pulsa antes el icono de Safari para abrirlo en Safari.' : 'Si tu navegador no tiene esa opción, abre esta página en Safari y hazlo desde allí.';
     } else {
