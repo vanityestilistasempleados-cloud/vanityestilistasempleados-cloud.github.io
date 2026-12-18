@@ -6,6 +6,11 @@
 <title>Pide tu cita · Vanity Estilistas</title>
 <link rel="icon" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vanity Citas">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="description" content="Pide cita, pregúntanos o cambia tu cita en Vanity Estilistas, L'Epicentre Sagunto. Te contestamos por WhatsApp.">
 <meta name="theme-color" content="#f7f3ec">
 <style>
@@ -103,6 +108,25 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:0}
 .dup .camb{background:#8a6535;border:0;color:#fff}
 .avisoPelu.bloquea{background:#fdecea;border-color:#efb7b0;color:#8a1c14}
 footer{text-align:center;font-size:12px;color:#6f604c;padding:0 20px 30px}
+
+/* Acceso directo en la pantalla de inicio */
+.instalar{display:flex;align-items:center;gap:14px;padding:13px 18px;border-radius:20px;border:1.5px dashed #d9c7a6;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+.instalar .ic{width:44px;height:44px;border-radius:14px;background:#2e2620;display:grid;place-items:center;flex:none;color:#e8cf9f}
+.instalar b{display:block;font:600 15px sans-serif;color:#7d5c2f}
+.instalar small{font-size:13px;color:#6f604c}
+.instalarOk{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:20px;background:#fff;border:1.5px solid #e2d5bf;text-align:center}
+.instalarOk b{font:400 19px Georgia,serif;color:#2e2620}
+.instalarOk span{font-size:14px;line-height:1.5;color:#4b4036}
+.instalarOk .enviar{height:52px;font-size:15px}
+.hoja{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(33,27,22,.45)}
+.hoja.on{display:flex}
+.hojaCaja{width:100%;max-width:520px;background:#f7f3ec;border-radius:24px 24px 0 0;padding:24px 22px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.hojaCaja ol{margin:0;padding:0;list-style:none;counter-reset:p;display:flex;flex-direction:column;gap:12px}
+.hojaCaja li{counter-increment:p;display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.5;color:#2e2620}
+.hojaCaja li::before{content:counter(p);flex:none;width:26px;height:26px;border-radius:50%;background:#2e2620;color:#e8cf9f;display:grid;place-items:center;font:600 13px sans-serif;margin-top:1px}
+.hojaCaja svg{vertical-align:-4px;color:#8a6535}
+.hojaCaja .nota{margin:0}
+.hojaCaja .otra{margin-top:4px;width:100%}
 </style>
 </head>
 <body>
@@ -130,6 +154,10 @@ footer{text-align:center;font-size:12px;color:#6f604c;padding:0 20px 30px}
     <button type="button" class="tipo" data-tipo="cambio" aria-pressed="false">
       <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span>
       <span><b>Cambiar o anular mi cita</b><small>La buscamos por tu teléfono</small></span>
+    </button>
+    <button type="button" class="instalar oculto" id="instalar1">
+      <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 8.5v6M9 11.5h6"/></svg></span>
+      <span><b>Añadir a la pantalla de inicio</b><small>Tenlo a mano para tu próxima cita</small></span>
     </button>
   </section>
 
@@ -220,6 +248,11 @@ footer{text-align:center;font-size:12px;color:#6f604c;padding:0 20px 30px}
   <div class="resumen" id="resumen"></div>
   <div class="pasos" id="pasos"></div>
   <div class="gracias"><span id="graciasTxt">Gracias por confiar en nosotros. ¡Nos vemos muy pronto!</span><small>EL EQUIPO DE VANITY</small></div>
+  <div class="instalarOk oculto" id="instalarOk">
+    <b>Tenlo siempre a mano</b>
+    <span>Añade este formulario a la pantalla de inicio de tu móvil y pide tu próxima cita en un toque.</span>
+    <button type="button" class="enviar" id="instalar2">AÑADIR A LA PANTALLA DE INICIO</button>
+  </div>
   <div class="okBotones">
     <button type="button" class="otra" onclick="location.href=location.pathname">Hacer otra solicitud</button>
     <button type="button" class="otra oculto" id="btnModificar">Modificar mi cita</button>
@@ -629,6 +662,60 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
       })
       .catch(function () { btn.disabled = false; btn.textContent = TEXTO_BTN[st.tipo]; fallo('No se ha podido enviar. Revisa la conexión e inténtalo de nuevo, o llámanos al 645 95 36 22.'); });
   };
+})();
+</script>
+<div class="hoja" id="hoja" role="dialog" aria-modal="true" aria-labelledby="hojaTit">
+  <div class="hojaCaja">
+    <h2 id="hojaTit">Añadir a la pantalla de inicio</h2>
+    <ol id="hojaPasos"></ol>
+    <div class="nota" id="hojaNota"></div>
+    <button type="button" class="otra" id="hojaOk">Entendido</button>
+  </div>
+</div>
+<script>
+/* Acceso directo: instalar el formulario en la pantalla de inicio */
+(function () {
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/i.test(ua);
+  var inApp = /Instagram|FBAN|FBAV|FB_IAB/.test(ua);
+  var instalada = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var diferido = null;
+  var b1 = document.getElementById('instalar1'), caja = document.getElementById('instalarOk'), b2 = document.getElementById('instalar2');
+  var hoja = document.getElementById('hoja');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); diferido = e; });
+  window.addEventListener('appinstalled', ocultar);
+  if (!instalada && (ios || android)) { b1.classList.remove('oculto'); caja.classList.remove('oculto'); }
+  function ocultar() { b1.classList.add('oculto'); caja.classList.add('oculto'); }
+  function instalar() {
+    if (diferido) {
+      diferido.prompt();
+      diferido.userChoice.then(function (r) { if (r && r.outcome === 'accepted') ocultar(); });
+      diferido = null;
+      return;
+    }
+    var pasos = [], nota = '';
+    if (inApp) pasos.push('Pulsa los tres puntos de arriba a la derecha y elige <b>«Abrir en el navegador»</b>.');
+    if (ios) {
+      pasos.push('Pulsa el botón Compartir <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="Compartir"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>. En los iPhone más nuevos está dentro del botón <b>«···»</b> de la barra de abajo.');
+      pasos.push('Desliza hacia abajo y elige <b>«Añadir a pantalla de inicio»</b>.');
+      pasos.push('Pulsa <b>«Añadir»</b>. Te aparecerá el icono de Vanity Citas.');
+      if (!inApp) nota = 'Si lo has abierto desde WhatsApp y no ves esa opción, pulsa antes el icono de Safari para abrirlo en Safari.';
+    } else {
+      pasos.push('Pulsa el menú <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-label="Menú"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg> de arriba a la derecha.');
+      pasos.push('Elige <b>«Añadir a pantalla de inicio»</b> o <b>«Instalar aplicación»</b>.');
+      pasos.push('Confirma con <b>«Añadir»</b>. Te aparecerá el icono de Vanity Citas.');
+      if (!inApp) nota = 'Si lo has abierto desde WhatsApp, pulsa antes el menú de arriba y elige «Abrir en Chrome».';
+    }
+    document.getElementById('hojaPasos').innerHTML = pasos.map(function (p) { return '<li><span>' + p + '</span></li>'; }).join('');
+    document.getElementById('hojaNota').textContent = nota;
+    hoja.classList.add('on');
+  }
+  b1.addEventListener('click', instalar);
+  b2.addEventListener('click', instalar);
+  document.getElementById('hojaOk').addEventListener('click', function () { hoja.classList.remove('on'); });
+  hoja.addEventListener('click', function (e) { if (e.target === hoja) hoja.classList.remove('on'); });
 })();
 </script>
 </body>
