@@ -718,8 +718,10 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); diferido = e; });
   window.addEventListener('appinstalled', ocultar);
-  if (!instalada && android) b1.classList.remove('oculto');
-  if (!instalada && (ios || android)) caja.classList.remove('oculto');
+  /* Pausado (18 dic): para volver a mostrarlo, poner MOSTRAR_INSTALAR = true */
+  var MOSTRAR_INSTALAR = false;
+  if (MOSTRAR_INSTALAR && !instalada && android) b1.classList.remove('oculto');
+  if (MOSTRAR_INSTALAR && !instalada && (ios || android)) caja.classList.remove('oculto');
   function ocultar() { b1.classList.add('oculto'); caja.classList.add('oculto'); }
   function instalar() {
     if (diferido) {
