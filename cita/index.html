@@ -41,6 +41,16 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#4b4
 .inp{height:52px;border-radius:26px;border:1.5px solid #ddcdb1;background:#fff;padding:0 20px;font-size:16px;color:#2e2620;width:100%;font-family:inherit}
 textarea.inp{height:110px;border-radius:20px;padding:14px 18px;resize:vertical}
 label.campo{min-width:0}
+div.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#4b4036;min-width:0}
+.telfila{display:flex;gap:8px;min-width:0}
+.telfila .inp{flex:1;min-width:0}
+.pais{position:relative;flex:none;height:52px;border-radius:26px;border:1.5px solid #ddcdb1;background:#fff;display:flex;align-items:center;gap:6px;padding:0 14px 0 16px;font-size:16px;color:#2e2620;white-space:nowrap}
+.pais svg{flex:none}
+.pais select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+.pais:focus-within{border-color:#8a6535}
+.telnota{font-size:12.5px;color:#8a7a62;padding:0 6px;min-height:0}
+.telnota.mal{color:#b3261e;font-weight:600}
+.inp.mal{border-color:#b3261e}
 input[type=date].inp{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;height:52px;min-height:52px;line-height:24px;text-align:left;padding:12px 20px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%238a6535' stroke-width='2'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") no-repeat right 18px center}
 input[type=date].inp::-webkit-date-and-time-value{text-align:left;margin:0;line-height:24px;min-height:24px}
 input[type=date].inp::-webkit-calendar-picker-indicator{opacity:0}
@@ -194,7 +204,13 @@ footer{text-align:center;font-size:12px;color:#6f604c;padding:0 20px 30px}
     <div class="paso">PASO 2</div>
     <h2>Tus datos</h2>
     <label class="campo">Nombre y apellido<input class="inp" id="nombre" autocomplete="name" placeholder="Laura García"></label>
-    <label class="campo">Teléfono (WhatsApp)<input class="inp" id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="612 34 56 78"></label>
+    <div class="campo"><label for="tel">Teléfono (WhatsApp)</label>
+      <div class="telfila">
+        <label class="pais" title="País del teléfono"><span id="paisTxt">ES +34</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8a6535" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg><select id="pais" aria-label="País del teléfono"></select></label>
+        <input class="inp" id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="612 34 56 78">
+      </div>
+      <small class="telnota" id="telNota">El número completo, 9 cifras.</small>
+    </div>
   </section>
 
   <!-- PEDIR CITA -->
@@ -430,6 +446,82 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
     pelBtns.push(b); $('pelus').appendChild(b);
   });
 
+  // Teléfono completo y país (España por defecto). Se envía igual que antes para España (9 cifras)
+  // y con +prefijo para el resto, así el WhatsApp automático llega también a números extranjeros.
+  var PAISES = [['ES', 'España', '34', 9, 9],
+    ['DE', 'Alemania', '49', 10, 11], ['AD', 'Andorra', '376', 6, 6], ['DZ', 'Argelia', '213', 9, 9], ['AR', 'Argentina', '54', 10, 11],
+    ['BE', 'Bélgica', '32', 9, 9], ['BO', 'Bolivia', '591', 8, 8], ['BR', 'Brasil', '55', 10, 11], ['BG', 'Bulgaria', '359', 8, 9],
+    ['CL', 'Chile', '56', 9, 9], ['CN', 'China', '86', 11, 11], ['CO', 'Colombia', '57', 10, 10], ['CU', 'Cuba', '53', 8, 8],
+    ['EC', 'Ecuador', '593', 9, 9], ['US', 'Estados Unidos / Canadá', '1', 10, 10], ['FR', 'Francia', '33', 9, 9], ['HN', 'Honduras', '504', 8, 8],
+    ['IN', 'India', '91', 10, 10], ['IE', 'Irlanda', '353', 9, 9], ['IT', 'Italia', '39', 9, 11], ['MA', 'Marruecos', '212', 9, 9],
+    ['MX', 'México', '52', 10, 11], ['NG', 'Nigeria', '234', 10, 10], ['NL', 'Países Bajos', '31', 9, 9], ['PK', 'Pakistán', '92', 10, 10],
+    ['PY', 'Paraguay', '595', 9, 9], ['PE', 'Perú', '51', 9, 9], ['PL', 'Polonia', '48', 9, 9], ['PT', 'Portugal', '351', 9, 9],
+    ['GB', 'Reino Unido', '44', 10, 10], ['DO', 'República Dominicana', '1', 10, 10], ['RO', 'Rumanía', '40', 9, 9], ['RU', 'Rusia', '7', 10, 10],
+    ['SN', 'Senegal', '221', 9, 9], ['CH', 'Suiza', '41', 9, 9], ['UA', 'Ucrania', '380', 9, 9], ['UY', 'Uruguay', '598', 8, 8],
+    ['VE', 'Venezuela', '58', 10, 10], ['XX', 'Otro país (escribe el número con +prefijo)', '', 6, 13]];
+  (function () {
+    var sel = $('pais');
+    PAISES.forEach(function (c, i) { var o = document.createElement('option'); o.value = i; o.textContent = c[1] + (c[2] ? ' (+' + c[2] + ')' : ''); sel.appendChild(o); });
+    sel.onchange = function () { pintarPais(); if ($('tel').value) revisarTel(false); $('tel').focus(); };
+  })();
+  function paisSel() { return PAISES[Number($('pais').value) || 0]; }
+  function pintarPais() {
+    var c = paisSel();
+    $('paisTxt').textContent = c[0] === 'XX' ? 'Otro' : c[0] + ' +' + c[2];
+    $('tel').placeholder = c[0] === 'ES' ? '612 34 56 78' : c[0] === 'XX' ? '+44 7700 900123' : 'Número sin el +' + c[2];
+    $('tel').setAttribute('autocomplete', c[0] === 'XX' ? 'tel' : 'tel-national');
+  }
+  function ponerPais(iso) { for (var i = 0; i < PAISES.length; i++) if (PAISES[i][0] === iso) { $('pais').value = i; pintarPais(); return; } }
+  function cifras(n) { return n === 1 ? '1 cifra' : n + ' cifras'; }
+  // Devuelve { ok, valor (lo que se envía), ver (cómo se muestra), msg }
+  function leerTel(raw) {
+    var c = paisSel(), d = String(raw || '').replace(/\D/g, ''), intl = /^\s*(\+|00)/.test(raw || '');
+    if (!d) return { ok: false, msg: 'Escribe tu teléfono.' };
+    if (intl) {
+      if (/^\s*00/.test(raw)) d = d.slice(2);
+      var mejor = null;
+      PAISES.forEach(function (x) { if (x[2] && d.indexOf(x[2]) === 0 && (!mejor || x[2].length > mejor[2].length || (x[2] === mejor[2] && x === c))) mejor = x; });
+      if (mejor) { if (mejor !== c) { ponerPais(mejor[0]); } c = mejor; d = d.slice(c[2].length); }
+      else if (c[0] !== 'XX') { ponerPais('XX'); c = paisSel(); }
+    } else if (c[0] === 'XX') {
+      return { ok: false, msg: 'Escribe el número con el prefijo de tu país delante, por ejemplo +44 7700 900123.' };
+    } else if (d.indexOf(c[2]) === 0 && d.length - c[2].length >= c[3] && d.length > c[4]) {
+      d = d.slice(c[2].length); // ha puesto el prefijo sin el +
+    }
+    if (c[0] === 'XX') {
+      if (d.length < 8 || d.length > 15) return { ok: false, msg: 'Revisa el número: con el prefijo del país suele tener entre 8 y 15 cifras.' };
+      return { ok: true, valor: '+' + d, ver: '+' + d };
+    }
+    if (c[0] !== 'IT' && d.length > c[3] && d.charAt(0) === '0') d = d.slice(1); // 0 inicial de llamada nacional
+    if (c[0] === 'ES') {
+      if (d.length !== 9) return { ok: false, msg: 'El número tiene que estar completo: 9 cifras' + (d.length ? ' (llevas ' + d.length + ')' : '') + '.' };
+      if (!/^[67]/.test(d)) return { ok: false, msg: 'Pon un móvil con WhatsApp: empieza por 6 o 7.' };
+      return { ok: true, valor: d, ver: d.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4') };
+    }
+    if (d.length < c[3] || d.length > c[4]) {
+      var esp = c[3] === c[4] ? cifras(c[3]) : 'entre ' + c[3] + ' y ' + c[4] + ' cifras';
+      return { ok: false, msg: 'El número tiene que estar completo: en ' + c[1] + ' son ' + esp + ' sin el +' + c[2] + ' (llevas ' + d.length + ').' };
+    }
+    return { ok: true, valor: '+' + c[2] + d, ver: '+' + c[2] + ' ' + d };
+  }
+  function notaTel() { var c = paisSel(); return c[0] === 'ES' ? 'El número completo, 9 cifras.' : c[0] === 'XX' ? 'Con el prefijo de tu país delante (+…).' : 'El número completo, sin el +' + c[2] + '.'; }
+  function revisarTel(estricto) {
+    var r = leerTel($('tel').value), n = $('telNota');
+    var mal = !r.ok && (estricto || $('tel').classList.contains('mal'));
+    $('tel').classList.toggle('mal', mal); n.classList.toggle('mal', mal);
+    n.textContent = mal ? r.msg : notaTel();
+    return r;
+  }
+  $('tel').addEventListener('blur', function () { if ($('tel').value.trim()) revisarTel(true); });
+  $('tel').addEventListener('input', function () { if ($('tel').classList.contains('mal')) revisarTel(false); else if (/^\s*(\+|00)/.test($('tel').value) && $('tel').value.replace(/\D/g, '').length >= 4) leerTel($('tel').value); });
+  // Pone un teléfono guardado o del enlace en su país
+  function ponerTel(t) {
+    t = String(t || '');
+    if (/^\+/.test(t)) { var r = leerTel(t); var c = paisSel(); $('tel').value = r.ok && c[0] !== 'XX' ? t.replace(/\D/g, '').slice(c[2].length) : t; }
+    else $('tel').value = t;
+    $('telNota').textContent = notaTel();
+  }
+
   // Recordar nombre y teléfono en este móvil
   var MEM = 'vanity_cliente';
   function leerMem() { try { return JSON.parse(localStorage.getItem(MEM) || 'null'); } catch (e) { return null; } }
@@ -463,10 +555,10 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
   }
   var mem = leerMem();
   if (mem && mem.nombre) {
-    $('nombre').value = mem.nombre; $('tel').value = mem.tel || '';
+    $('nombre').value = mem.nombre; ponerTel(mem.tel || '');
     var r = document.createElement('div'); r.className = 'recuerdo';
     r.innerHTML = 'Hemos recordado tus datos de la última vez. <button type="button">No soy yo</button>';
-    r.querySelector('button').onclick = function () { try { localStorage.removeItem(MEM); } catch (e) {} $('nombre').value = ''; $('tel').value = ''; r.remove(); $('nombre').focus(); };
+    r.querySelector('button').onclick = function () { try { localStorage.removeItem(MEM); } catch (e) {} $('nombre').value = ''; $('tel').value = ''; ponerPais('ES'); $('telNota').textContent = notaTel(); r.remove(); $('nombre').focus(); };
     $('nombre').closest('label').parentNode.insertBefore(r, $('nombre').closest('label'));
   }
 
@@ -475,7 +567,9 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
     var m = String(q || '').match(/[?&]t=([^&]{9,30})/);
     if (!m) return;
     var t = decodeURIComponent(m[1]).replace(/[^0-9]/g, '').replace(/^0034|^34(?=[6789]\d{8}$)/, '');
-    if (/^[6789]\d{8}$/.test(t) && !$('tel').value) $('tel').value = t;
+    if ($('tel').value) return;
+    if (/^[67]\d{8}$/.test(t)) $('tel').value = t;
+    else if (t.length >= 10) ponerTel('+' + t);
   }
   telDelEnlace(location.search);
   // «Modificar mi cita» desde la pantalla de gracias: abre «Cambiar o anular» con el día ya puesto
@@ -636,10 +730,10 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
     ev.preventDefault();
     $('error').style.display = 'none';
     if (!st.dupOk) $('dup').classList.remove('on');
-    var nombre = nombreBonito($('nombre').value), tel = $('tel').value.trim();
+    var nombre = nombreBonito($('nombre').value), rt = revisarTel(true), tel = rt.valor || '';
     if (!st.tipo) return fallo('Elige qué necesitas.', tipoBtns[0]);
     if (nombre.length < 2) return fallo('Escribe tu nombre y apellido.', $('nombre'));
-    if (!/^\+?[0-9 ]{9,16}$/.test(tel)) return fallo('Escribe un teléfono válido, por ejemplo 612345678.', $('tel'));
+    if (!rt.ok) return fallo(rt.msg, $('tel'));
     var p = new URLSearchParams();
     p.append('entry.' + E.nombre, nombre); p.append('entry.' + E.tel, tel); p.append('entry.' + E.tipo, TIPO[st.tipo]);
     if (st.tipo === 'cita') {
@@ -695,7 +789,7 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
     st.dupOk = false;
     fetch(FORM, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: p.toString() })
       .then(function () {
-        guardarMem(nombre, tel); pintarResumen(nombre, tel);
+        guardarMem(nombre, tel); pintarResumen(nombre, rt.ver);
         if (st.tipo === 'cita') guardarEnv(nombre, tel, st.dia, st.sel.hora[0]);
         $('dup').classList.remove('on'); st.sustituye = false;
         $('f').classList.add('oculto'); $('ok').style.display = 'flex'; window.scrollTo(0, 0);
