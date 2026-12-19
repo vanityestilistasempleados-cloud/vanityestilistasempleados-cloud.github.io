@@ -439,6 +439,17 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
   var ENV = 'vanity_enviadas';
   function hoyYmd() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function normNom(n) { return String(n || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]+/g, ' ').trim(); }
+  // Nombre con mayúscula inicial: "maría de la fuente" -> "María de la Fuente"; "GEMA" -> "Gema"
+  var PARTICULAS = { de: 1, del: 1, la: 1, las: 1, los: 1, y: 1, i: 1, da: 1, do: 1, dos: 1, van: 1, von: 1 };
+  function nombreBonito(n) {
+    var t = String(n || '').replace(/\s+/g, ' ').trim(), k = 0;
+    return t.replace(/[^\s\-'’]+/g, function (w) {
+      var primera = k++ === 0, l = w.toLocaleLowerCase('es');
+      if (!primera && PARTICULAS[l]) return l;
+      if (w === l || w === w.toLocaleUpperCase('es')) w = l;
+      return w.charAt(0).toLocaleUpperCase('es') + w.slice(1);
+    });
+  }
   function tel9(t) { return String(t || '').replace(/\D/g, '').slice(-9); }
   function leerEnv() { try { return (JSON.parse(localStorage.getItem(ENV) || '[]') || []).filter(function (x) { return x.dia && x.dia >= hoyYmd(); }); } catch (e) { return []; } }
   function guardarEnv(n, t, dia, hora) { try { var l = leerEnv().filter(function (x) { return !(x.n === normNom(n) && x.t === tel9(t) && x.dia === dia); }); l.push({ n: normNom(n), t: tel9(t), dia: dia, hora: hora, f: hoyYmd() }); localStorage.setItem(ENV, JSON.stringify(l)); } catch (e) {} }
@@ -625,7 +636,7 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
     ev.preventDefault();
     $('error').style.display = 'none';
     if (!st.dupOk) $('dup').classList.remove('on');
-    var nombre = $('nombre').value.trim(), tel = $('tel').value.trim();
+    var nombre = nombreBonito($('nombre').value), tel = $('tel').value.trim();
     if (!st.tipo) return fallo('Elige qué necesitas.', tipoBtns[0]);
     if (nombre.length < 2) return fallo('Escribe tu nombre y apellido.', $('nombre'));
     if (!/^\+?[0-9 ]{9,16}$/.test(tel)) return fallo('Escribe un teléfono válido, por ejemplo 612345678.', $('tel'));
