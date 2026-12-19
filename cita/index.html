@@ -206,6 +206,7 @@ footer{text-align:center;font-size:12px;color:#6f604c;padding:0 20px 30px}
     <div class="grupo">Color</div><div class="chips" data-grupo="color" data-uno></div>
     <div class="grupo">¿Cómo quieres salir peinada/o?</div><div class="chips" data-grupo="acabado" data-uno></div>
     <div class="grupo">Otros servicios</div><div class="chips" data-grupo="otros"></div>
+    <div class="oculto" id="cejasBox"><div class="grupo">Cejas: ¿cómo las prefieres?</div><div class="chips" data-grupo="cejas" data-uno></div></div>
   </section>
 
   <section id="s-cuando" class="oculto" data-rama="cita">
@@ -307,10 +308,14 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
     corte: ['Corte mujer', 'Sanear puntas', 'Corte hombre', 'Corte hombre + barba', 'Solo barba', 'Corte niño/a', 'Corte bebé'],
     color: ['Tinte solo raíz', 'Tinte completo (raíz y largos)', 'Mechas', 'Balayage', 'Matiz / baño de color', 'Decoloración / cambio de color', 'No lo sé, que me aconsejen'],
     acabado: ['Secado al aire (sin cepillo)', 'Secado con secador (brushing)', 'Secado + plancha', 'Secado + ondas / tenacillas', 'Recogido / peinado de evento'],
-    otros: ['Tratamiento hidratante / reparador', 'Alisado / keratina', 'Higiene facial', 'Depilación con cera', 'Otro (cuéntanoslo en el comentario)'],
-    temas: ['Corte', 'Color / tinte', 'Mechas / balayage', 'Peinados y recogidos', 'Novias y eventos', 'Tratamientos y alisados', 'Depilación con cera', 'Tarjetas regalo', 'Otro'],
+    otros: ['Tratamiento hidratante / reparador', 'Alisado / keratina', 'Higiene facial', 'Depilación con cera', 'Depilación de cejas', 'Otro (cuéntanoslo en el comentario)'],
+    cejas: ['Con hilo', 'Con pinza', 'Me da igual'],
+    temas: ['Corte', 'Color / tinte', 'Mechas / balayage', 'Peinados y recogidos', 'Novias y eventos', 'Tratamientos y alisados', 'Depilación con cera', 'Depilación de cejas', 'Tarjetas regalo', 'Otro'],
     accion: ['Cambiarla a otro día u hora', 'Anularla']
   };
+  // Depilación de cejas: se pregunta si con hilo o con pinza y va al comentario
+  var CEJAS = 'Depilación de cejas';
+  function cejasTxt() { var c = (st.sel.cejas || [])[0] || 'Me da igual'; return c === 'Me da igual' ? 'le da igual hilo o pinza' : c.toLowerCase(); }
   var PELUS = ['Me da igual', 'Nyko', 'Thais', 'Isa', 'Angela', 'Susana', 'Pablo'];
   var DIAS = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
   var st = { tipo: '', sel: {}, dia: '', dia2: '', pelu: 'Me da igual' };
@@ -329,6 +334,7 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
         if (uno) { st.sel[g] = i >= 0 ? [] : [txt]; box.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', st.sel[g].indexOf(x.textContent) >= 0 ? 'true' : 'false'); }); }
         else { if (i >= 0) st.sel[g].splice(i, 1); else st.sel[g].push(txt); b.setAttribute('aria-pressed', i >= 0 ? 'false' : 'true'); }
         if (g === 'accion') $('cuandoBox').classList.toggle('oculto', st.sel.accion[0] !== 'Cambiarla a otro día u hora');
+        if (g === 'otros') $('cejasBox').classList.toggle('oculto', st.sel.otros.indexOf(CEJAS) < 0);
       };
       box.appendChild(b);
     });
@@ -563,7 +569,7 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
   function pintarResumen(nombre, tel) {
     var filas = [['Nombre', nombre], ['Teléfono', tel]], pasos;
     if (st.tipo === 'cita') {
-      var serv = [].concat(st.sel.corte, st.sel.color, st.sel.acabado, st.sel.otros);
+      var serv = [].concat(st.sel.corte, st.sel.color, st.sel.acabado, st.sel.otros).map(function (v) { return v === CEJAS ? v + ' (' + cejasTxt() + ')' : v; });
       filas.unshift(['Solicitud', 'Pedir cita']);
       filas.push(['Servicio', serv.length ? serv.join(', ') : 'Te lo preguntamos']);
       filas.push(['Día', fechaBonita(st.dia)], ['Hora', st.sel.hora[0]], ['Con', st.pelu.replace(/, ([^,]*)$/, ' o $1')]);
@@ -636,6 +642,7 @@ window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
       p.append('entry.' + E.hora, st.sel.hora[0]); if (st.pelu.indexOf(',') < 0) p.append('entry.' + E.pelu, st.pelu);
       else { p.append('entry.' + E.pelu, '__other_option__'); p.append('entry.' + E.pelu + '.other_option_response', st.pelu); }
       var com = $('com').value.trim();
+      if (st.sel.otros.indexOf(CEJAS) >= 0) com = 'Cejas: ' + cejasTxt() + (com ? '. ' + com : '');
       if (st.sustituye) com = 'SUSTITUYE A SU SOLICITUD ANTERIOR PARA ESE DÍA' + (com ? '. ' + com : '');
       if (com) p.append('entry.' + E.com, com);
     } else if (st.tipo === 'info') {
